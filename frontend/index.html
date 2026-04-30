@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aromatherapy App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f4f0; color: #333; }
+    header { background: #4a7c59; color: white; padding: 16px 24px; }
+    header h1 { font-size: 1.5rem; }
+    nav { display: flex; gap: 8px; margin-top: 10px; }
+    nav button {
+      background: rgba(255,255,255,0.2); color: white; border: none;
+      padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;
+    }
+    nav button.active, nav button:hover { background: rgba(255,255,255,0.4); }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { color: #4a7c59; margin-bottom: 16px; }
+    .card {
+      background: white; border-radius: 8px; padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .card-body { flex: 1; }
+    .card-body strong { font-size: 1rem; color: #333; }
+    .card-body p { font-size: 0.85rem; color: #666; margin-top: 4px; }
+    .card-actions { display: flex; gap: 8px; margin-left: 16px; }
+    .btn {
+      padding: 6px 12px; border: none; border-radius: 4px;
+      cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-primary { background: #4a7c59; color: white; }
+    .btn-danger { background: #c0392b; color: white; }
+    .btn-secondary { background: #888; color: white; }
+    form { background: white; padding: 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    form h3 { margin-bottom: 14px; color: #4a7c59; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 4px; color: #555; }
+    input, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #ccc;
+      border-radius: 4px; font-size: 0.9rem; margin-bottom: 12px;
+    }
+    textarea { resize: vertical; height: 70px; }
+    .msg { padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 0.9rem; }
+    .msg.success { background: #d4edda; color: #155724; }
+    .msg.error { background: #f8d7da; color: #721c24; }
+    .empty { color: #999; font-style: italic; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Aromatherapy App</h1>
+  <nav>
+    <button class="active" onclick="showSection('oils')">Óleos Essenciais</button>
+    <button onclick="showSection('blends')">Blends</button>
+    <button onclick="showSection('users')">Usuários</button>
+    <button onclick="showSection('history')">Histórico de Uso</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ÓLEOS ESSENCIAIS -->
+  <div id="oils" class="section active">
+    <br>
+    <form id="oil-form">
+      <h3 id="oil-form-title">Cadastrar Óleo Essencial</h3>
+      <input type="hidden" id="oil-id" />
+      <label>Nome *</label>
+      <input type="text" id="oil-name" required />
+      <label>Descrição</label>
+      <textarea id="oil-description"></textarea>
+      <label>Benefícios</label>
+      <textarea id="oil-benefits"></textarea>
+      <label>Instruções de Uso</label>
+      <textarea id="oil-instructions"></textarea>
+      <div id="oil-msg"></div>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <button type="button" class="btn btn-secondary" onclick="resetOilForm()">Limpar</button>
+    </form>
+    <h2>Óleos Cadastrados</h2>
+    <div id="oil-list"></div>
+  </div>
+
+  <!-- BLENDS -->
+  <div id="blends" class="section">
+    <br>
+    <form id="blend-form">
+      <h3 id="blend-form-title">Cadastrar Blend</h3>
+      <input type="hidden" id="blend-id" />
+      <label>Nome *</label>
+      <input type="text" id="blend-name" required />
+      <label>Descrição</label>
+      <textarea id="blend-description"></textarea>
+      <label>Composição (separada por vírgula)</label>
+      <input type="text" id="blend-composition" placeholder="Ex: Lavanda, Camomila, Sândalo" />
+      <div id="blend-msg"></div>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <button type="button" class="btn btn-secondary" onclick="resetBlendForm()">Limpar</button>
+    </form>
+    <h2>Blends Cadastrados</h2>
+    <div id="blend-list"></div>
+  </div>
+
+  <!-- USUÁRIOS -->
+  <div id="users" class="section">
+    <br>
+    <form id="user-form">
+      <h3 id="user-form-title">Cadastrar Usuário</h3>
+      <input type="hidden" id="user-id" />
+      <label>Username *</label>
+      <input type="text" id="user-username" required />
+      <label>Email *</label>
+      <input type="email" id="user-email" required />
+      <label>Senha *</label>
+      <input type="password" id="user-password" />
+      <label>Nome</label>
+      <input type="text" id="user-name" />
+      <label>Bio</label>
+      <textarea id="user-bio"></textarea>
+      <div id="user-msg"></div>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <button type="button" class="btn btn-secondary" onclick="resetUserForm()">Limpar</button>
+    </form>
+    <h2>Usuários Cadastrados</h2>
+    <div id="user-list"></div>
+  </div>
+
+  <!-- HISTÓRICO DE USO -->
+  <div id="history" class="section">
+    <br>
+    <form id="history-form">
+      <h3>Registrar Uso</h3>
+      <label>ID do Usuário *</label>
+      <input type="number" id="history-user-id" required />
+      <label>Nome do Item *</label>
+      <input type="text" id="history-item-name" required />
+      <label>Tipo *</label>
+      <select id="history-type" style="width:100%;padding:8px;margin-bottom:12px;border:1px solid #ccc;border-radius:4px;">
+        <option value="oil">Óleo Essencial</option>
+        <option value="blend">Blend</option>
+      </select>
+      <label>Notas</label>
+      <textarea id="history-notes"></textarea>
+      <div id="history-msg"></div>
+      <button type="submit" class="btn btn-primary">Registrar</button>
+    </form>
+    <h2>Histórico de Uso</h2>
+    <div id="history-list"></div>
+  </div>
+
+</main>
+
+<script>
+const API = 'http://127.0.0.1:5000/api';
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'oils') loadOils();
+  if (name === 'blends') loadBlends();
+  if (name === 'users') loadUsers();
+  if (name === 'history') loadHistory();
+}
+
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<div class="msg ${type}">${text}</div>`;
+  setTimeout(() => el.innerHTML = '', 3000);
+}
+
+// ========== ÓLEOS ==========
+async function loadOils() {
+  const res = await fetch(`${API}/essential-oils/`);
+  const oils = await res.json();
+  const list = document.getElementById('oil-list');
+  if (!oils.length) { list.innerHTML = '<p class="empty">Nenhum óleo cadastrado ainda.</p>'; return; }
+  list.innerHTML = oils.map(o => `
+    <div class="card">
+      <div class="card-body">
+        <strong>${o.name}</strong>
+        <p>${o.description || ''}</p>
+        <p><em>Benefícios:</em> ${o.benefits || '-'}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="editOil(${o.id}, '${escape(o.name)}', '${escape(o.description||'')}', '${escape(o.benefits||'')}', '${escape(o.usage_instructions||'')}')">Editar</button>
+        <button class="btn btn-danger" onclick="deleteOil(${o.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('oil-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('oil-id').value;
+  const body = {
+    name: document.getElementById('oil-name').value,
+    description: document.getElementById('oil-description').value,
+    benefits: document.getElementById('oil-benefits').value,
+    usage_instructions: document.getElementById('oil-instructions').value,
+  };
+  const url = id ? `${API}/essential-oils/${id}` : `${API}/essential-oils/`;
+  const method = id ? 'PUT' : 'POST';
+  const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('oil-msg', id ? 'Óleo atualizado!' : 'Óleo cadastrado!', 'success');
+    resetOilForm(); loadOils();
+  } else {
+    const err = await res.json();
+    showMsg('oil-msg', err.error, 'error');
+  }
+});
+
+function editOil(id, name, desc, benefits, instructions) {
+  document.getElementById('oil-id').value = id;
+  document.getElementById('oil-name').value = unescape(name);
+  document.getElementById('oil-description').value = unescape(desc);
+  document.getElementById('oil-benefits').value = unescape(benefits);
+  document.getElementById('oil-instructions').value = unescape(instructions);
+  document.getElementById('oil-form-title').textContent = 'Editar Óleo Essencial';
+  window.scrollTo(0, 0);
+}
+
+async function deleteOil(id) {
+  if (!confirm('Deseja excluir este óleo?')) return;
+  await fetch(`${API}/essential-oils/${id}`, { method: 'DELETE' });
+  loadOils();
+}
+
+function resetOilForm() {
+  document.getElementById('oil-form').reset();
+  document.getElementById('oil-id').value = '';
+  document.getElementById('oil-form-title').textContent = 'Cadastrar Óleo Essencial';
+}
+
+// ========== BLENDS ==========
+async function loadBlends() {
+  const res = await fetch(`${API}/blends/`);
+  const blends = await res.json();
+  const list = document.getElementById('blend-list');
+  if (!blends.length) { list.innerHTML = '<p class="empty">Nenhum blend cadastrado ainda.</p>'; return; }
+  list.innerHTML = blends.map(b => `
+    <div class="card">
+      <div class="card-body">
+        <strong>${b.name}</strong>
+        <p>${b.description || ''}</p>
+        <p><em>Composição:</em> ${Array.isArray(b.composition) ? b.composition.join(', ') : (b.composition || '-')}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="editBlend(${b.id}, '${escape(b.name)}', '${escape(b.description||'')}', '${escape(Array.isArray(b.composition)?b.composition.join(', '):(b.composition||''))}')">Editar</button>
+        <button class="btn btn-danger" onclick="deleteBlend(${b.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('blend-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('blend-id').value;
+  const compRaw = document.getElementById('blend-composition').value;
+  const body = {
+    name: document.getElementById('blend-name').value,
+    description: document.getElementById('blend-description').value,
+    composition: compRaw ? compRaw.split(',').map(s => s.trim()) : [],
+  };
+  const url = id ? `${API}/blends/${id}` : `${API}/blends/`;
+  const method = id ? 'PUT' : 'POST';
+  const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('blend-msg', id ? 'Blend atualizado!' : 'Blend cadastrado!', 'success');
+    resetBlendForm(); loadBlends();
+  } else {
+    const err = await res.json();
+    showMsg('blend-msg', err.error, 'error');
+  }
+});
+
+function editBlend(id, name, desc, comp) {
+  document.getElementById('blend-id').value = id;
+  document.getElementById('blend-name').value = unescape(name);
+  document.getElementById('blend-description').value = unescape(desc);
+  document.getElementById('blend-composition').value = unescape(comp);
+  document.getElementById('blend-form-title').textContent = 'Editar Blend';
+  window.scrollTo(0, 0);
+}
+
+async function deleteBlend(id) {
+  if (!confirm('Deseja excluir este blend?')) return;
+  await fetch(`${API}/blends/${id}`, { method: 'DELETE' });
+  loadBlends();
+}
+
+function resetBlendForm() {
+  document.getElementById('blend-form').reset();
+  document.getElementById('blend-id').value = '';
+  document.getElementById('blend-form-title').textContent = 'Cadastrar Blend';
+}
+
+// ========== USUÁRIOS ==========
+async function loadUsers() {
+  const res = await fetch(`${API}/users/`);
+  const users = await res.json();
+  const list = document.getElementById('user-list');
+  if (!users.length) { list.innerHTML = '<p class="empty">Nenhum usuário cadastrado ainda.</p>'; return; }
+  list.innerHTML = users.map(u => `
+    <div class="card">
+      <div class="card-body">
+        <strong>${u.name || u.username}</strong>
+        <p>@${u.username} — ${u.email}</p>
+        <p>${u.bio || ''}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-danger" onclick="deleteUser(${u.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('user-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('user-id').value;
+  const body = {
+    username: document.getElementById('user-username').value,
+    email: document.getElementById('user-email').value,
+    name: document.getElementById('user-name').value,
+    bio: document.getElementById('user-bio').value,
+  };
+  const pwd = document.getElementById('user-password').value;
+  if (pwd) body.password = pwd;
+  if (!id && !pwd) { showMsg('user-msg', 'Senha é obrigatória para novo usuário', 'error'); return; }
+  const url = id ? `${API}/users/${id}` : `${API}/users/`;
+  const method = id ? 'PUT' : 'POST';
+  const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('user-msg', id ? 'Usuário atualizado!' : 'Usuário cadastrado!', 'success');
+    resetUserForm(); loadUsers();
+  } else {
+    const err = await res.json();
+    showMsg('user-msg', err.error, 'error');
+  }
+});
+
+async function deleteUser(id) {
+  if (!confirm('Deseja excluir este usuário?')) return;
+  await fetch(`${API}/users/${id}`, { method: 'DELETE' });
+  loadUsers();
+}
+
+function resetUserForm() {
+  document.getElementById('user-form').reset();
+  document.getElementById('user-id').value = '';
+  document.getElementById('user-form-title').textContent = 'Cadastrar Usuário';
+}
+
+// ========== HISTÓRICO ==========
+async function loadHistory() {
+  const res = await fetch(`${API}/usage-history/`);
+  const history = await res.json();
+  const list = document.getElementById('history-list');
+  if (!history.length) { list.innerHTML = '<p class="empty">Nenhum registro ainda.</p>'; return; }
+  list.innerHTML = history.map(h => `
+    <div class="card">
+      <div class="card-body">
+        <strong>${h.item_name}</strong>
+        <p>Tipo: ${h.oil_or_blend === 'oil' ? 'Óleo Essencial' : 'Blend'} — Usuário ID: ${h.user_id}</p>
+        <p>${h.notes || ''}</p>
+        <p style="font-size:0.75rem;color:#aaa">${new Date(h.used_at).toLocaleString('pt-BR')}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-danger" onclick="deleteHistory(${h.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('history-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    user_id: parseInt(document.getElementById('history-user-id').value),
+    item_name: document.getElementById('history-item-name').value,
+    oil_or_blend: document.getElementById('history-type').value,
+    notes: document.getElementById('history-notes').value,
+  };
+  const res = await fetch(`${API}/usage-history/`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('history-msg', 'Uso registrado!', 'success');
+    document.getElementById('history-form').reset();
+    loadHistory();
+  } else {
+    const err = await res.json();
+    showMsg('history-msg', err.error, 'error');
+  }
+}); 
+
+async function deleteHistory(id) {
+  if (!confirm('Deseja excluir este registro?')) return;
+  await fetch(`${API}/usage-history/${id}`, { method: 'DELETE' });
+  loadHistory();
+}
+
+// Carrega óleos ao iniciar
+loadOils();
+</script>
+</body>
+</html>
